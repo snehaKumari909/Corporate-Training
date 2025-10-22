@@ -3,7 +3,7 @@ import { useNavigate, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import B2WorldLogo from "../../assets/B2WorldLogo.jpeg";
 import CodeWallpaper from "../../assets/codeWallpaper.jpg"; //  Background image
-
+//Frontend
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
