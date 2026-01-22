@@ -7,10 +7,14 @@ const authController = require("../controllers/authController");
 // --------------------
 // Local Auth Routes
 // --------------------
-router.post("/signup", authController.register); // renamed from signup to match controller
+// router.post("/signup", authController.register); // renamed from signup to match controller
+router.post("/send-otp", authController.sendOtp); // Step 1: Send OTP
+router.post("/verify-otp", authController.verifyOtpAndRegister); // Step 2: Verify and create account
 router.post("/login", authController.login);
 router.post("/forgot-password", authController.forgotPassword);
 router.post("/reset-password", authController.resetPassword);
+
+
 
 // --------------------
 // Google OAuth Routes
@@ -55,9 +59,9 @@ router.get(
       { expiresIn: "7d" }
     );
 
-    res.redirect(
-      `${process.env.FRONTEND_URL}/trainee/dashboard?token=${token}&role=${req.user.role}`
-    );
+   res.redirect(
+  `${process.env.FRONTEND_URL}/${req.user.role}/dashboard?token=${token}&role=${req.user.role}`
+);
   }
 );
 

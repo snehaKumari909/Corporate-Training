@@ -2,13 +2,21 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import B2WorldLogo from "../../assets/B2WorldLogo.jpeg";
-import CodeWallpaper from "../../assets/codeWallpaper.jpg"; //  Background image
+import CodeWallpaper from "../../assets/codeWallpaper.jpg"; // Background image
 
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+
+  // ✅ FIXED: handle input changes
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -18,14 +26,12 @@ function Login() {
     if (token && role) {
       localStorage.setItem("token", token);
       localStorage.setItem("userRole", role);
+
       if (role === "admin") navigate("/admin/dashboard");
-      else if (role === "trainee") navigate("/trainee/dashboard");
+      else if (role === "trainer") navigate("/trainer/dashboard");
       else navigate("/trainee/dashboard");
     }
   }, [location, navigate]);
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -36,8 +42,9 @@ function Login() {
 
       const role = res.data.user.role;
       if (role === "admin") navigate("/admin/dashboard");
+      else if (role === "trainer") navigate("/trainer/dashboard");
       else if (role === "trainee") navigate("/trainee/dashboard");
-      else navigate("/trainee/dashboard");
+      else navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     }
@@ -46,6 +53,7 @@ function Login() {
   return (
     <div className="flex h-screen font-poppins">
       {/* Left Side: Login Panel */}
+ 
       <div className="flex flex-col justify-center items-center w-full sm:w-1/2 bg-white px-8 shadow-lg">
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center mb-6">
@@ -92,10 +100,7 @@ function Login() {
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
             <div className="flex justify-between items-center text-sm">
-              <Link
-                to="/forgot-password"
-                className="text-[#004aad] hover:underline"
-              >
+              <Link to="/forgot-password" className="text-[#004aad] hover:underline">
                 Forgot Password?
               </Link>
             </div>
@@ -112,7 +117,7 @@ function Login() {
             <p className="text-center text-gray-500 text-sm mb-2">Or sign in with</p>
             <div className="flex flex-col gap-2">
               <a
-                href="http://localhost:8080/api/auth/google" to="/trainee/dashboard"
+                href="http://localhost:8080/api/auth/google"
                 className="w-full text-center border border-gray-300 py-2 rounded-lg font-medium hover:bg-gray-100 transition"
               >
                 Google
@@ -136,18 +141,18 @@ function Login() {
       </div>
 
       {/* Right Side: Code Wallpaper */}
-    <div
-  className="hidden sm:block w-1/2 bg-cover bg-center animate-slideInRight"
-  style={{
-    backgroundImage: `url(${CodeWallpaper})`,
-  }}
->
-  <div className="w-full h-full bg-[#00000050] flex items-center justify-center">
-    <h2 className="text-white text-3xl font-semibold tracking-wide">
-      "Code. Learn. Grow."
-    </h2>
-  </div>
-</div>
+      <div
+        className="hidden sm:block w-1/2 bg-cover bg-center animate-slideInRight"
+        style={{
+          backgroundImage: `url(${CodeWallpaper})`,
+        }}
+      >
+        <div className="w-full h-full bg-[#00000050] flex items-center justify-center">
+          <h2 className="text-white text-3xl font-semibold tracking-wide">
+            "Code. Learn. Grow."
+          </h2>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,15 @@
 @import "tailwindcss";
+
 body {
   font-family: "Poppins", "Roboto", sans-serif;
-  background-color: #f5f5f5; 
+  background-color: #f5f5f5;
 }
 
+/* Toast custom styling */
+.Toastify__toast--b2world {
+  font-family: "Poppins", sans-serif;
+  border-radius: 10px;
+  background: #222831;
+  color: #ffffff;
+  font-size: 0.95rem;
+}

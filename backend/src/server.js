@@ -5,10 +5,20 @@ const passport = require("passport");
 const session = require("cookie-session");
 require("dotenv").config();
 require("./config/passport")(); // Passport strategies
+const path = require("path");
+
+
+//Trainee
+const traineeRoutes = require('./routes/traineeRoutes');
+
 
 const authRoutes = require("./routes/authRoutes.js");
-
+const courseRoutes = require("./routes/courseRoutes.js"); //registers all course-related API endpoints under /api/courses.
 const app = express();
+
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));//Certificate Download
+app.use("/api/quiz", require("./routes/quizRoutes"));
 
 // CORS setup
 app.use(
@@ -22,6 +32,9 @@ app.use(
 // JSON parsing
 app.use(express.json());
 
+// Serve Uploaded Files
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 // Cookie session setup
 app.use(
   session({
@@ -34,6 +47,7 @@ app.use(
 // Initialize Passport
 app.use(passport.initialize());
 app.use(passport.session());
+app.use("/api/trainee", traineeRoutes);
 
 // MongoDB connection
 mongoose
@@ -43,6 +57,8 @@ mongoose
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/courses", courseRoutes);  
+
 
 // Home route (optional)
 app.get("/", (req, res) => {

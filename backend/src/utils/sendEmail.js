@@ -3,10 +3,15 @@ const nodemailer = require("nodemailer");
 const sendEmail = async (to, subject, html) => {
   try {
     const transporter = nodemailer.createTransport({
-      service: "gmail", // simpler than host/port for Gmail
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
       auth: {
-        user: process.env.EMAIL_USER, // your Gmail address
-        pass: process.env.EMAIL_PASS, // your Gmail App Password
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false,   // FIX for Gmail App Password login issue
       },
     });
 
@@ -14,7 +19,7 @@ const sendEmail = async (to, subject, html) => {
       from: `"B2World" <${process.env.EMAIL_USER}>`,
       to,
       subject,
-      html, 
+      html,
     };
 
     await transporter.sendMail(mailOptions);

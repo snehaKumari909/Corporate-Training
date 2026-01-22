@@ -14,6 +14,8 @@ function Register() {
     password: "",
     role: "trainee",
   });
+  const [otp, setOtp] = useState(""); // for OTP input
+  const [otpSent, setOtpSent] = useState(false); // track whether OTP sent
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -45,19 +47,26 @@ function Register() {
   // Handle registration
   // ----------------------
   const handleRegister = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-    try {
-      await axios.post("http://localhost:8080/api/auth/signup", formData);
-      navigate("/login");
-    } catch (err) {
-      setError(err.response?.data?.message || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    // Step 1: Send OTP to user’s email
+    const res = await axios.post("http://localhost:8080/api/auth/send-otp", {
+      email: formData.email,
+    });
+
+    alert(res.data.message || "OTP sent to your email!");
+    // Step 2: Navigate to OTP verification page (you’ll create it next)
+    navigate("/verify-otp", { state: { formData } });
+  } catch (err) {
+    setError(err.response?.data?.message || "Failed to send OTP");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="flex h-screen font-poppins">
@@ -78,51 +87,69 @@ function Register() {
 
           {/* Registration Form */}
           <form onSubmit={handleRegister} className="space-y-4" autoComplete="off">
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name"
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter Your Email"
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
-            />
-            <input
-              type="password"
-              name="password"
-              placeholder="Create Strong Password"
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
-            />
-            <select
-              name="role"
-              onChange={handleChange}
-              value={formData.role}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
-            >
-              <option value="trainee">Trainee</option>
-              <option value="trainer">Trainer</option>
-              <option value="admin">Admin</option>
-            </select>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+  <input
+    type="text"
+    name="name"
+    placeholder="Full Name"
+    onChange={handleChange}
+    required
+    disabled={otpSent}
+    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
+  />
+  <input
+    type="email"
+    name="email"
+    placeholder="Enter Your Email"
+    onChange={handleChange}
+    required
+    disabled={otpSent}
+    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
+  />
+  <input
+    type="password"
+    name="password"
+    placeholder="Create Strong Password"
+    onChange={handleChange}
+    required
+    disabled={otpSent}
+    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
+  />
+  <select
+    name="role"
+    onChange={handleChange}
+    value={formData.role}
+    disabled={otpSent}
+    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
+  >
+    <option value="trainee">Trainee</option>
+    <option value="trainer">Trainer</option>
+    <option value="admin">Admin</option>
+  </select>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#004aad] text-white py-2 rounded-lg font-medium hover:bg-[#007bff] transition"
-            >
-              {loading ? "Registering..." : "Create Account"}
-            </button>
-          </form>
+  {otpSent && (
+    <input
+      type="text"
+      name="otp"
+      placeholder="Enter OTP"
+      value={otp}
+      onChange={(e) => setOtp(e.target.value)}
+      required
+      className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-[#007bff]"
+    />
+  )}
+
+  {error && <p className="text-red-500 text-sm">{error}</p>}
+
+  <button
+    type="submit"
+    disabled={loading}
+    className="w-full bg-[#004aad] text-white py-2 rounded-lg font-medium hover:bg-[#007bff] transition"
+  >
+    {loading ? "Please wait..." : otpSent ? "Verify & Register" : "Send OTP"}
+  </button>
+</form>
+
 
           {/* OAuth Options */}
           <div className="mt-4 flex flex-col gap-2">
